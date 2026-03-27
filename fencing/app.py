@@ -24,9 +24,13 @@ except (ImportError, Exception):
 
         def close(self):
             pass
+
 from fencing.screens.menu import MenuScreen
+from fencing.screens.custom import CustomScreen
 from fencing.screens.count import CountScreen
 from fencing.screens.reaction import ReactionScreen
+from fencing.screens.countdown import CountdownScreen
+from fencing.screens.summary import SummaryScreen
 
 
 class App:
@@ -41,11 +45,16 @@ class App:
         self.sensors = Sensors()
         self.buzzer = Buzzer()
         self.running = True
+        self.session_config = None
+        self.session_results = None
 
         self.screens = {
             "menu": MenuScreen(self),
+            "custom": CustomScreen(self),
             "count": CountScreen(self),
             "reaction": ReactionScreen(self),
+            "countdown": CountdownScreen(self),
+            "summary": SummaryScreen(self),
         }
         self.current_screen = self.screens["menu"]
 

@@ -1,3 +1,7 @@
+from dataclasses import dataclass
+from typing import Optional
+
+
 # GPIO pin numbers (BCM) for the two FSR sensors
 LEFT_SENSOR_PIN = 17
 RIGHT_SENSOR_PIN = 27
@@ -30,3 +34,15 @@ BOUNCE_TIME = 0.05
 
 # Display
 FPS = 60
+
+
+@dataclass
+class SessionConfig:
+    mode: str = "reaction"
+    duration: Optional[float] = None
+    touches: Optional[int] = None
+    rounds: Optional[int] = None
+    time_limit: Optional[float] = 1.0
+    reset_time_min: float = 3.0
+    reset_time_max: float = 5.0
+    start_delay: Optional[int] = 5
