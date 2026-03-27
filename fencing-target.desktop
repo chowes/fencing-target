@@ -1,0 +1,8 @@
+[Desktop Entry]
+Name=Fencing Target
+Comment=Fencing training tool
+Exec=python3 /home/colin/src/fencing-target/main.py
+Path=/home/colin/src/fencing-target
+Type=Application
+Terminal=false
+Icon=applications-games

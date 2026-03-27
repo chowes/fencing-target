@@ -14,18 +14,23 @@ class MenuScreen:
     def handle_event(self, events, left_hit, right_hit):
         for event in events:
             if event.type in (pygame.MOUSEBUTTONDOWN, pygame.FINGERDOWN):
-                screen_w, screen_h = self.app.screen.get_size()
+                w, h = self.app.screen.get_size()
                 if event.type == pygame.FINGERDOWN:
-                    x = event.x * screen_w
-                    y = event.y * screen_h
+                    x = event.x * w
+                    y = event.y * h
                 else:
                     x, y = event.pos
 
-                # Top half = count mode, bottom half = reaction mode
-                if y < screen_h / 2:
+                count_rect = pygame.Rect(w * 0.1, h * 0.15, w * 0.8, h * 0.3)
+                reaction_rect = pygame.Rect(w * 0.1, h * 0.50, w * 0.8, h * 0.3)
+                quit_rect = pygame.Rect(w - h * 0.1, 0, h * 0.1, h * 0.1)
+
+                if count_rect.collidepoint(x, y):
                     self.app.switch_screen("count")
-                else:
+                elif reaction_rect.collidepoint(x, y):
                     self.app.switch_screen("reaction")
+                elif quit_rect.collidepoint(x, y):
+                    self.app.running = False
 
     def update(self):
         pass
@@ -41,8 +46,8 @@ class MenuScreen:
         title = font.render("Fencing Target", True, config.WHITE)
         surface.blit(title, (w // 2 - title.get_width() // 2, int(h * 0.05)))
 
-        # Count mode button (top half)
-        btn_rect = pygame.Rect(w * 0.1, h * 0.18, w * 0.8, h * 0.32)
+        # Count mode button
+        btn_rect = pygame.Rect(w * 0.1, h * 0.15, w * 0.8, h * 0.3)
         pygame.draw.rect(surface, config.GRAY, btn_rect, border_radius=12)
         label = font.render("Count Mode", True, config.WHITE)
         surface.blit(
@@ -51,8 +56,8 @@ class MenuScreen:
              btn_rect.centery - label.get_height() // 2),
         )
 
-        # Reaction mode button (bottom half)
-        btn_rect = pygame.Rect(w * 0.1, h * 0.55, w * 0.8, h * 0.32)
+        # Reaction mode button
+        btn_rect = pygame.Rect(w * 0.1, h * 0.50, w * 0.8, h * 0.3)
         pygame.draw.rect(surface, config.GRAY, btn_rect, border_radius=12)
         label = font.render("Reaction Mode", True, config.WHITE)
         surface.blit(
@@ -61,6 +66,12 @@ class MenuScreen:
              btn_rect.centery - label.get_height() // 2),
         )
 
-        # Hint
-        hint = small_font.render("ESC to quit", True, config.LIGHT_GRAY)
-        surface.blit(hint, (w // 2 - hint.get_width() // 2, int(h * 0.93)))
+        # X button (top-right corner)
+        size = int(h * 0.1)
+        quit_rect = pygame.Rect(w - size, 0, size, size)
+        x_label = font.render("X", True, config.LIGHT_GRAY)
+        surface.blit(
+            x_label,
+            (quit_rect.centerx - x_label.get_width() // 2,
+             quit_rect.centery - x_label.get_height() // 2),
+        )

@@ -3,6 +3,29 @@
 import pygame
 from fencing import config
 
+
+def _check_touch(events):
+    """Check for touch/click on left or right half of screen."""
+    left = False
+    right = False
+    if events:
+        display = pygame.display.get_surface()
+        if display is None:
+            return False, False
+        w = display.get_width()
+        for event in events:
+            if event.type == pygame.MOUSEBUTTONDOWN:
+                if event.pos[0] < w / 2:
+                    left = True
+                else:
+                    right = True
+            elif event.type == pygame.FINGERDOWN:
+                if event.x < 0.5:
+                    left = True
+                else:
+                    right = True
+    return left, right
+
 try:
     from gpiozero import Button
 
@@ -33,11 +56,13 @@ try:
             """Return which sensors were pressed since last poll.
 
             Returns (left_hit, right_hit) booleans, then resets.
+            Also checks for touch/click on left/right half of screen.
             """
             left, right = self._left_pressed, self._right_pressed
             self._left_pressed = False
             self._right_pressed = False
-            return left, right
+            l2, r2 = _check_touch(events)
+            return left or l2, right or r2
 
         def close(self):
             self.left.close()
@@ -50,7 +75,7 @@ except (ImportError, Exception):
             pass
 
         def poll(self, events=None):
-            """Check pygame events for R/G key presses."""
+            """Check pygame events for R/G key presses and touch/click."""
             left = False
             right = False
             if events:
@@ -60,7 +85,8 @@ except (ImportError, Exception):
                             left = True
                         elif event.key == pygame.K_g:
                             right = True
-            return left, right
+            l2, r2 = _check_touch(events)
+            return left or l2, right or r2
 
         def close(self):
             pass
