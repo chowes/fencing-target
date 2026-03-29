@@ -1,7 +1,7 @@
 """Main application — Pygame init, screen management, main loop."""
 
 import pygame
-from fencing import config
+from fencing import config, db
 from fencing.sensors import Sensors
 
 try:
@@ -47,6 +47,8 @@ class App:
         self.running = True
         self.session_config = None
         self.session_results = None
+        self.workout_id = None
+        self.db = db.get_db()
 
         self.screens = {
             "menu": MenuScreen(self),

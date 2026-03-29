@@ -1,7 +1,7 @@
 """Custom configuration screen — set session parameters and start."""
 
 import pygame
-from fencing import config
+from fencing import config, db
 from fencing.config import SessionConfig
 
 
@@ -140,15 +140,21 @@ class CustomScreen:
                 self.app.switch_screen("menu")
                 return
 
-            # Start button
-            start_rect = self._start_rect(w, h)
+            # Buttons
+            start_rect, save_rect = self._bottom_rects(w, h)
             if start_rect.collidepoint(x, y):
                 self.app.session_config = self._build_config()
+                self.app.workout_id = None
                 cfg = self.app.session_config
                 if cfg.start_delay is not None:
                     self.app.switch_screen("countdown")
                 else:
                     self.app.switch_screen(cfg.mode)
+                return
+            if save_rect.collidepoint(x, y):
+                cfg = self._build_config()
+                db.save_workout(cfg.auto_name(), cfg)
+                self.app.switch_screen("menu")
                 return
 
             # Parameter rows
@@ -174,9 +180,15 @@ class CustomScreen:
     def update(self):
         pass
 
-    def _start_rect(self, w, h):
+    def _bottom_rects(self, w, h):
         btn_h = int(h * 0.10)
-        return pygame.Rect(w * 0.1, h - btn_h - int(h * 0.02), w * 0.8, btn_h)
+        btn_y = h - btn_h - int(h * 0.02)
+        gap = int(w * 0.02)
+        half_w = (w * 0.8 - gap) / 2
+        left_x = w * 0.1
+        start_rect = pygame.Rect(left_x, btn_y, half_w, btn_h)
+        save_rect = pygame.Rect(left_x + half_w + gap, btn_y, half_w, btn_h)
+        return start_rect, save_rect
 
     def draw(self, surface):
         w, h = surface.get_size()
@@ -230,9 +242,16 @@ class CustomScreen:
             val_x = w - arrow_w - int(w * 0.03) - val.get_width()
             surface.blit(val, (val_x, ry + row_h // 2 - val.get_height() // 2))
 
-        # Start button
-        start_rect = self._start_rect(w, h)
+        # Bottom buttons
+        btn_font = pygame.font.Font(None, int(h * 0.055))
+        start_rect, save_rect = self._bottom_rects(w, h)
+
         pygame.draw.rect(surface, config.GREEN, start_rect, border_radius=12)
-        start_label = title_font.render("Start", True, config.WHITE)
+        start_label = btn_font.render("Start", True, config.WHITE)
         surface.blit(start_label, (start_rect.centerx - start_label.get_width() // 2,
                                     start_rect.centery - start_label.get_height() // 2))
+
+        pygame.draw.rect(surface, config.GRAY, save_rect, border_radius=12)
+        save_label = btn_font.render("Save Workout", True, config.WHITE)
+        surface.blit(save_label, (save_rect.centerx - save_label.get_width() // 2,
+                                   save_rect.centery - save_label.get_height() // 2))

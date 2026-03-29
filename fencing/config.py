@@ -1,4 +1,4 @@
-from dataclasses import dataclass
+from dataclasses import dataclass, asdict
 from typing import Optional
 
 
@@ -46,3 +46,26 @@ class SessionConfig:
     reset_time_min: float = 3.0
     reset_time_max: float = 5.0
     start_delay: Optional[int] = 5
+
+    def to_dict(self):
+        return asdict(self)
+
+    @classmethod
+    def from_dict(cls, d):
+        return cls(**{k: v for k, v in d.items() if k in cls.__dataclass_fields__})
+
+    def auto_name(self):
+        """Generate a descriptive name from the config."""
+        parts = [self.mode.title()]
+        if self.rounds is not None:
+            parts.append(f"{self.rounds} rounds")
+        if self.touches is not None:
+            parts.append(f"{self.touches} touches")
+        if self.duration is not None:
+            if self.duration >= 60:
+                parts.append(f"{int(self.duration // 60)} min")
+            else:
+                parts.append(f"{int(self.duration)}s")
+        if not any([self.rounds, self.touches, self.duration]):
+            parts.append("Infinite")
+        return " - ".join(parts[:2])
